@@ -60,23 +60,6 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <form action="/poisk" method="get" className="pt-1 flex gap-2 max-w-[460px]" role="search">
-              <label htmlFor="q" className="sr-only">
-                Поиск по каталогу: тематика, формат, название площадки
-              </label>
-              <input
-                id="q"
-                name="q"
-                type="search"
-                placeholder="Тематика, формат или название"
-                autoComplete="off"
-                className="min-h-[46px] flex-1 px-4 rounded-xl bg-white border border-line text-sm placeholder:text-muted focus:border-accent focus:outline-none"
-              />
-              <button type="submit" className="min-h-[46px] px-4 rounded-xl bg-accent hover:bg-accent-dark text-white text-sm font-medium">
-                Найти
-              </button>
-            </form>
-
             <TelegramScanner />
           </div>
 
