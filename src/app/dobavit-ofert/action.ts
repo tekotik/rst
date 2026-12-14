@@ -20,17 +20,20 @@ export async function submitOfferAction(prev: FormState, formData: FormData): Pr
     return { status: 'error', errors: ['Не удалось отправить анкету. Попробуйте ещё раз.'] };
   }
 
+  const handle = field('handle');
+  const network = field('network') as PartnerNetwork;
+
   const input: OfferInput = {
-    name: field('name'),
-    handle: field('handle'),
-    network: field('network') as PartnerNetwork,
-    topic: field('topic'),
+    name: field('name') || handle.replace(/^@/, ''),
+    handle,
+    network,
+    topic: field('topic') || network,
     title: field('title'),
     summary: field('summary'),
     format: field('format'),
-    reach: Number(field('reach')),
-    seeking: field('seeking'),
-    contact: field('contact'),
+    reach: Number(field('reach')) || 0,
+    seeking: field('seeking') || 'Ответное размещение',
+    contact: field('contact') || handle,
     city: field('city'),
   };
 

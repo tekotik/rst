@@ -44,22 +44,6 @@ export default async function HomePage() {
               ролик или сторис, партнёр отдаёт размещение у себя - в собственном канале, в рассылке или на сайте.
               Условия сравнивают по охвату и формату, деньги в сделке не участвуют.
             </p>
-            <div className="flex flex-wrap gap-2.5">
-              <Link
-                href="/katalog"
-                className="min-h-[46px] px-5 rounded-xl bg-ink hover:bg-[#2a2a28] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
-              >
-                Открыть каталог
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/dobavit-ofert"
-                className="min-h-[46px] px-5 rounded-xl border border-line bg-white hover:border-ink text-sm font-medium text-ink transition-colors"
-              >
-                Разместить свою анкету
-              </Link>
-            </div>
-
             <TelegramScanner />
           </div>
 

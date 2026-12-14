@@ -1,77 +1,47 @@
 'use client';
 
 import { useActionState, useRef, useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { submitOfferAction, EMPTY_STATE } from '@/app/dobavit-ofert/action';
-import { NETWORK_OPTIONS } from '@/content/offers';
 
 const FIELD = 'w-full min-h-[44px] px-3 py-2.5 bg-white border border-[#E5E5E0] rounded-xl text-[14px] text-ink placeholder:text-[#9B9B94] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15';
 const LABEL = 'text-[13px] font-semibold text-ink';
-const HINT = 'text-[12px] text-muted leading-snug';
-
-function Field({
-  name,
-  label,
-  hint,
-  children,
-}: {
-  name: string;
-  label: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className={LABEL}>
-        {label}
-      </label>
-      {children}
-      {hint && <p className={HINT}>{hint}</p>}
-    </div>
-  );
-}
 
 export default function OfferForm() {
   const [state, formAction, pending] = useActionState(submitOfferAction, EMPTY_STATE);
+  const router = useRouter();
   const filled = useRef(false);
-  const [fromTG, setFromTG] = useState(false);
+  const [network, setNetwork] = useState('Telegram');
 
-  // Автозаполнение из ?name=X&handle=@Y&network=Telegram
+  // Префилл из ?handle=@Y
   useEffect(() => {
     if (filled.current) return;
     filled.current = true;
     const sp = new URLSearchParams(window.location.search);
-    const name = sp.get('name');
     const handle = sp.get('handle');
-    const network = sp.get('network');
-    if (!name && !handle && !network) return;
-
-    if (name) {
-      document.getElementById('name')?.setAttribute('value', name);
-    }
+    const name = sp.get('name');
     if (handle) {
-      document.getElementById('handle')?.setAttribute('value', handle);
+      const el = document.getElementById('handle') as HTMLInputElement;
+      if (el) el.value = handle.startsWith('@') ? handle : `@${handle}`;
     }
-    if (network) {
-      const sel = document.getElementById('network') as HTMLSelectElement;
-      if (sel) sel.value = network;
+    if (name) {
+      const el = document.getElementById('handle') as HTMLInputElement;
+      // Подставим название канала если handle не заполнен
+      if (el && !el.value) el.value = `@${name.toLowerCase().replace(/\s+/g, '')}`;
     }
-    setFromTG(true);
   }, []);
 
   if (state.status === 'ok' && state.slug) {
     return (
       <div className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-2xl p-5 flex flex-col gap-2">
-        <h2 className="font-display text-base font-bold text-[#15803D]">Анкета опубликована</h2>
-        <p className="text-[14px] text-[#166534]">
-          Предложение видно в каталоге. Страница обновится в течение минуты.
-        </p>
-        <Link
-          href={`/katalog/${state.slug}`}
+        <h2 className="font-display text-base font-bold text-[#15803D]">Оффер опубликован</h2>
+        <p className="text-[14px] text-[#166534]">Виден в каталоге. Обновится в течение минуты.</p>
+        <button
+          onClick={() => router.push(`/katalog/${state.slug}`)}
           className="self-start min-h-[44px] px-4 inline-flex items-center rounded-xl bg-[#15803D] text-white text-[13px] font-semibold"
         >
-          Открыть анкету
-        </Link>
+          Открыть
+        </button>
       </div>
     );
   }
@@ -89,63 +59,85 @@ export default function OfferForm() {
         </div>
       )}
 
-      {/* Баннер автозаполнения */}
-      {fromTG && (
-        <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-3.5 py-2.5 text-sm text-blue-800">
-          Данные подгружены из Telegram. Проверьте и дополните анкету перед публикацией.
-        </div>
-      )}
-
-      <Field name="name" label="Название площадки" hint="Как вас искать в каталоге.">
-        <input id="name" name="name" className={FIELD} required minLength={2} maxLength={60} autoComplete="organization" />
-      </Field>
-
-      <Field name="handle" label="Ссылка или ник" hint="По нему партнёр найдёт вашу площадку.">
-        <input id="handle" name="handle" className={FIELD} required minLength={2} maxLength={60} />
-      </Field>
-
-      <Field name="network" label="Площадка">
-        <select id="network" name="network" className={FIELD} required defaultValue="">
-          <option value="" disabled>Выберите площадку</option>
-          {NETWORK_OPTIONS.map((network) => (
-            <option key={network} value={network}>{network}</option>
-          ))}
+      {/* Площадка */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="network" className={LABEL}>Площадка размещения</label>
+        <select
+          id="network"
+          name="network"
+          className={FIELD}
+          value={network}
+          onChange={(e) => setNetwork(e.target.value)}
+          required
+        >
+          <option value="Telegram">Telegram</option>
+          <option value="TikTok">TikTok</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Threads">Threads</option>
         </select>
-      </Field>
+      </div>
 
-      <Field name="topic" label="Тематика" hint="О чём ваш канал или бренд.">
-        <input id="topic" name="topic" className={FIELD} required minLength={2} maxLength={40} placeholder="кофе, разработка, финансы" />
-      </Field>
+      {/* Юзернейм */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="handle" className={LABEL}>Юзернейм или канал</label>
+        <input
+          id="handle"
+          name="handle"
+          className={FIELD}
+          required
+          maxLength={60}
+          placeholder="@username"
+        />
+      </div>
 
-      <Field name="summary" label="Что вы предлагаете">
+      {/* Название (скрытое, генерируется из handle) */}
+      <input type="hidden" name="name" value="" />
+
+      {/* Суть оффера */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="title" className={LABEL}>Суть оффера (заголовок)</label>
+        <input id="title" name="title" className={FIELD} required maxLength={120} />
+      </div>
+
+      {/* Условия бартера */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="summary" className={LABEL}>Условия бартера</label>
         <textarea id="summary" name="summary" rows={4} className={FIELD} required maxLength={400} />
-      </Field>
+      </div>
 
-      <Field name="contact" label="Контакт для связи">
-        <input id="contact" name="contact" className={FIELD} required minLength={3} maxLength={80} />
-      </Field>
+      {/* Формат */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="format" className={LABEL}>Формат</label>
+        <input id="format" name="format" className={FIELD} required maxLength={60} placeholder="Пост + закреп 24ч" />
+      </div>
+
+      {/* Охват */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="reach" className={LABEL}>Охват (просмотры)</label>
+        <input id="reach" name="reach" type="number" inputMode="numeric" className={FIELD} required min={500} max={50000000} step={100} />
+      </div>
 
       <div aria-hidden="true" className="absolute left-[-9999px] h-0 overflow-hidden">
         <label htmlFor="company">Оставьте пустым</label>
         <input id="company" name="company" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full sm:w-auto self-start min-h-[48px] px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white text-[14px] font-semibold"
-      >
-        {pending ? 'Отправляем...' : 'Опубликовать'}
-      </button>
-
-      <p className={HINT}>
-        Публикуя анкету, вы соглашаетесь с тем, что условия обмена стороны согласовывают сами. Требования к анкетам -
-        в разделе{' '}
-        <Link href="/pravila" className="text-accent hover:underline">
-          правила площадки
-        </Link>
-        .
-      </p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="submit"
+          disabled={pending}
+          className="min-h-[48px] px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white text-[14px] font-semibold"
+        >
+          {pending ? 'Отправляем...' : 'Опубликовать'}
+        </button>
+        <button
+          type="button"
+          onClick={() => router.push('/')}
+          className="min-h-[48px] px-6 rounded-xl border border-line bg-white hover:border-ink text-[14px] font-medium text-ink"
+        >
+          Отмена
+        </button>
+      </div>
     </form>
   );
 }

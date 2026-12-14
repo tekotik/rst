@@ -53,23 +53,14 @@ export function validate(input: Partial<OfferInput>): string[] {
   if (!NETWORK_OPTIONS.includes(input.network as PartnerNetwork)) {
     errors.push('Выберите площадку из списка.');
   }
-  if (text(input.topic).length < 2 || text(input.topic).length > 40) {
-    errors.push('Укажите тематику: от 2 до 40 знаков.');
+  if (text(input.title).length < 5 || text(input.title).length > 120) {
+    errors.push('Суть оффера: от 5 до 120 знаков.');
   }
-  if (text(input.title).length < 10 || text(input.title).length > 120) {
-    errors.push('Заголовок предложения: от 10 до 120 знаков.');
-  }
-  if (text(input.summary).length < 30 || text(input.summary).length > 400) {
-    errors.push('Описание предложения: от 30 до 400 знаков.');
+  if (text(input.summary).length < 5 || text(input.summary).length > 400) {
+    errors.push('Условия бартера: от 5 до 400 знаков.');
   }
   if (text(input.format).length < 3 || text(input.format).length > 60) {
     errors.push('Укажите формат размещения: от 3 до 60 знаков.');
-  }
-  if (text(input.seeking).length < 3 || text(input.seeking).length > 120) {
-    errors.push('Опишите, что хотите получить взамен: от 3 до 120 знаков.');
-  }
-  if (text(input.contact).length < 3 || text(input.contact).length > 80) {
-    errors.push('Укажите контакт для связи: от 3 до 80 знаков.');
   }
   const reach = Number(input.reach);
   if (!Number.isFinite(reach) || reach < 500 || reach > 50_000_000) {
