@@ -1,10 +1,9 @@
 'use client';
 
-import { useActionState, useState, useEffect } from 'react';
+import { useActionState, useRef, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { submitOfferAction, EMPTY_STATE } from '@/app/dobavit-ofert/action';
 import { NETWORK_OPTIONS } from '@/content/offers';
-import { useSearchParams } from 'next/navigation';
 
 const FIELD = 'w-full min-h-[44px] px-3 py-2.5 bg-white border border-[#E5E5E0] rounded-xl text-[14px] text-ink placeholder:text-[#9B9B94] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15';
 const LABEL = 'text-[13px] font-semibold text-ink';
@@ -34,29 +33,31 @@ function Field({
 
 export default function OfferForm() {
   const [state, formAction, pending] = useActionState(submitOfferAction, EMPTY_STATE);
-  const searchParams = useSearchParams();
+  const filled = useRef(false);
+  const [fromTG, setFromTG] = useState(false);
 
-  // Предзаполнение из URL-параметров (?name=X&handle=@Y&network=Telegram)
-  const [prefill, setPrefill] = useState(false);
-  const [values, setValues] = useState({
-    name: '',
-    handle: '',
-    network: '',
-    topic: '',
-    summary: '',
-    contact: '',
-  });
-
+  // Автозаполнение из ?name=X&handle=@Y&network=Telegram
   useEffect(() => {
-    if (prefill) return;
-    const name = searchParams.get('name') || '';
-    const handle = searchParams.get('handle') || '';
-    const network = searchParams.get('network') || '';
-    if (name || handle || network) {
-      setValues({ name, handle, network, topic: '', summary: '', contact: '' });
-      setPrefill(true);
+    if (filled.current) return;
+    filled.current = true;
+    const sp = new URLSearchParams(window.location.search);
+    const name = sp.get('name');
+    const handle = sp.get('handle');
+    const network = sp.get('network');
+    if (!name && !handle && !network) return;
+
+    if (name) {
+      document.getElementById('name')?.setAttribute('value', name);
     }
-  }, [searchParams, prefill]);
+    if (handle) {
+      document.getElementById('handle')?.setAttribute('value', handle);
+    }
+    if (network) {
+      const sel = document.getElementById('network') as HTMLSelectElement;
+      if (sel) sel.value = network;
+    }
+    setFromTG(true);
+  }, []);
 
   if (state.status === 'ok' && state.slug) {
     return (
@@ -89,95 +90,39 @@ export default function OfferForm() {
       )}
 
       {/* Баннер автозаполнения */}
-      {prefill && !values.network && (
+      {fromTG && (
         <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-3.5 py-2.5 text-sm text-blue-800">
           Данные подгружены из Telegram. Проверьте и дополните анкету перед публикацией.
         </div>
       )}
 
       <Field name="name" label="Название площадки" hint="Как вас искать в каталоге.">
-        <input
-          id="name"
-          name="name"
-          className={FIELD}
-          required
-          minLength={2}
-          maxLength={60}
-          autoComplete="organization"
-          value={values.name}
-          onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
-        />
+        <input id="name" name="name" className={FIELD} required minLength={2} maxLength={60} autoComplete="organization" />
       </Field>
 
       <Field name="handle" label="Ссылка или ник" hint="По нему партнёр найдёт вашу площадку.">
-        <input
-          id="handle"
-          name="handle"
-          className={FIELD}
-          required
-          minLength={2}
-          maxLength={60}
-          value={values.handle}
-          onChange={(e) => setValues((v) => ({ ...v, handle: e.target.value }))}
-        />
+        <input id="handle" name="handle" className={FIELD} required minLength={2} maxLength={60} />
       </Field>
 
       <Field name="network" label="Площадка">
-        <select
-          id="network"
-          name="network"
-          className={FIELD}
-          required
-          value={values.network}
-          onChange={(e) => setValues((v) => ({ ...v, network: e.target.value }))}
-        >
-          <option value="">Выберите площадку</option>
+        <select id="network" name="network" className={FIELD} required defaultValue="">
+          <option value="" disabled>Выберите площадку</option>
           {NETWORK_OPTIONS.map((network) => (
-            <option key={network} value={network}>
-              {network}
-            </option>
+            <option key={network} value={network}>{network}</option>
           ))}
         </select>
       </Field>
 
       <Field name="topic" label="Тематика" hint="О чём ваш канал или бренд.">
-        <input
-          id="topic"
-          name="topic"
-          className={FIELD}
-          required
-          minLength={2}
-          maxLength={40}
-          placeholder="кофе, разработка, финансы"
-          value={values.topic}
-          onChange={(e) => setValues((v) => ({ ...v, topic: e.target.value }))}
-        />
+        <input id="topic" name="topic" className={FIELD} required minLength={2} maxLength={40} placeholder="кофе, разработка, финансы" />
       </Field>
 
       <Field name="summary" label="Что вы предлагаете">
-        <textarea
-          id="summary"
-          name="summary"
-          rows={4}
-          className={FIELD}
-          required
-          maxLength={400}
-          value={values.summary}
-          onChange={(e) => setValues((v) => ({ ...v, summary: e.target.value }))}
-        />
+        <textarea id="summary" name="summary" rows={4} className={FIELD} required maxLength={400} />
       </Field>
 
       <Field name="contact" label="Контакт для связи">
-        <input
-          id="contact"
-          name="contact"
-          className={FIELD}
-          required
-          minLength={3}
-          maxLength={80}
-          value={values.contact}
-          onChange={(e) => setValues((v) => ({ ...v, contact: e.target.value }))}
-        />
+        <input id="contact" name="contact" className={FIELD} required minLength={3} maxLength={80} />
       </Field>
 
       <div aria-hidden="true" className="absolute left-[-9999px] h-0 overflow-hidden">
