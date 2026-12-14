@@ -8,6 +8,7 @@ import OfferCard from '@/components/OfferCard';
 import MyOfferPanel from '@/components/MyOfferPanel';
 import DealsTray from '@/components/DealsTray';
 import JsonLd from '@/components/JsonLd';
+import TelegramScanner from '@/components/TelegramScanner';
 import { HOME_FAQ, HOME_STEPS } from '@/content/soderzhimoe';
 
 export const revalidate = 3600;
@@ -75,6 +76,8 @@ export default async function HomePage() {
                 Найти
               </button>
             </form>
+
+            <TelegramScanner />
           </div>
 
           <div className="grid sm:grid-cols-2 gap-2.5">
