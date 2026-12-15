@@ -108,7 +108,10 @@ export default function OfferForm() {
       {/* Формат */}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="format" className={LABEL}>Формат</label>
-        <input id="format" name="format" className={FIELD} required maxLength={60} placeholder="Пост + закреп 24ч" />
+        <select id="format" name="format" className={FIELD} required defaultValue="Пост">
+          <option value="Пост">Пост</option>
+          <option value="Пост + закреп 24ч">Пост + закреп 24ч</option>
+        </select>
       </div>
 
       {/* Охват */}
