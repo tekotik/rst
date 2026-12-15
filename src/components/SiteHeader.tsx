@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Search, Plus } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { NAV, SITE } from '@/lib/site';
 
 export default function SiteHeader() {
@@ -31,13 +31,6 @@ export default function SiteHeader() {
               className="min-h-[38px] w-10 inline-flex items-center justify-center rounded-xl border border-line text-ink-soft hover:border-ink hover:text-ink transition-colors"
             >
               <Search className="w-4 h-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/dobavit-ofert"
-              className="min-h-[38px] px-3.5 inline-flex items-center gap-1.5 rounded-xl bg-ink hover:bg-[#2a2a28] text-white text-xs sm:text-[13px] font-medium transition-colors active:scale-[0.98]"
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              Добавить оффер
             </Link>
           </div>
         </div>

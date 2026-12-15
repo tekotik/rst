@@ -56,7 +56,6 @@ export const NAV = [
   { href: '/kak-eto-rabotaet', label: 'Как это работает' },
   { href: '/statei', label: 'Статьи' },
   { href: '/voprosy-otvety', label: 'Вопросы и ответы' },
-  { href: '/dobavit-ofert', label: 'Добавить оффер' },
 ] as const;
 
 export const FOOTER_NAV = [
